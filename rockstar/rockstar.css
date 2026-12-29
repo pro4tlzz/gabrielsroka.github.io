@@ -39,3 +39,8 @@
   height: 20px; 
   vertical-align: text-top;
 }
+
+/* Draw the list in the page: in macOS full screen with several displays, the native list can open in the wrong place. */
+#method, #method::picker(select) {
+  appearance: base-select;
+}
