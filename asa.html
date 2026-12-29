@@ -42,7 +42,7 @@ pre {
 </ol>
 <script id=code>
 (async function () {
-    const {team, path, projectName, headers} = init(); /* Call this first! */
+    const {team, path, projectName, headers} = await init(); /* Call this first! */
 
     const projectNames = [];
     if (path == 'project') {
@@ -109,18 +109,15 @@ Object.entries(o.details).forEach(([k, v]) => {if (v?.length == 44) ds[k] = true
 
 
     /* helper code */
-    function init() {
+    async function init() {
         const [team, path, projectName] = location.pathname.split('/').slice(2);
-        const cookies = Object.fromEntries(document.cookie.split('; ').map(c => c.split('=')).map(([key, val]) => [key, JSON.parse(decodeURIComponent(val))]));
-        const token = cookies['SFT_logged-in_store_' + team].token;
+        const token = JSON.parse(decodeURIComponent((await cookieStore.get('SFT_logged-in_store_' + team)).value)).token;
         const headers = {authorization: 'Bearer ' + token};
         return {team, path, projectName, headers};
     }
     async function* getObjects(url) {
         for await (const page of getPages('/v1/teams/' + team + url)) {
-            for (const o of page.list) {
-                yield o;
-            }
+            yield* page.list;
         }
     }
     async function* getPages(url) {
@@ -132,7 +129,7 @@ Object.entries(o.details).forEach(([k, v]) => {if (v?.length == 44) ds[k] = true
         }
     }
     async function get(url) {
-        return fetch(url, {method: 'get', headers});
+        return fetch(url, {method: 'GET', headers});
     }
     function toCSV(...fields) {
         return fields.map(field => {
